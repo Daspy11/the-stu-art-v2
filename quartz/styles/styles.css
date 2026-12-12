@@ -574,8 +574,9 @@ body[data-layout="full"] .page > #quartz-body .sidebar {
   display: none;
 }
 
+/* one column, wide enough for the app; the text lines up with the app's left edge */
 body[data-layout="full"] .page > #quartz-body .center {
-  max-width: none;
+  max-width: 1320px;
   width: 100%;
 }
 
@@ -583,7 +584,7 @@ body[data-layout="full"] .page > #quartz-body .center > .page-header,
 body[data-layout="full"] .center > article > :not(iframe),
 body[data-layout="full"] .center > .page-footer {
   max-width: 682px;
-  margin-left: auto;
+  margin-left: 0;
   margin-right: auto;
 }
 
