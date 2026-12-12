@@ -558,6 +558,34 @@ a.external .external-icon > path {
   }
 }
 
+/* layout: full pages (frontmatter) use the whole window for an embedded app; the text keeps its reading width */
+body[data-layout="full"] .page {
+  max-width: none;
+}
+
+body[data-layout="full"] .page > #quartz-body {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  grid-template-areas: "grid-header" "grid-center" "grid-footer";
+  padding: 0 max(1rem, 3vw);
+}
+
+body[data-layout="full"] .page > #quartz-body .sidebar {
+  display: none;
+}
+
+body[data-layout="full"] .page > #quartz-body .center {
+  max-width: none;
+  width: 100%;
+}
+
+body[data-layout="full"] .page > #quartz-body .center > .page-header,
+body[data-layout="full"] .center > article > :not(iframe),
+body[data-layout="full"] .center > .page-footer {
+  max-width: 682px;
+  margin-left: auto;
+  margin-right: auto;
+}
 
 .footnotes {
   margin-top: 2rem;

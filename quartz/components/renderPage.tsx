@@ -250,7 +250,7 @@ export function renderPage(
   const doc = (
     <html lang={lang}>
       <Head {...componentData} />
-      <body data-slug={slug}>
+      <body data-slug={slug} data-layout={componentData.fileData.frontmatter?.layout}>
         <div id="quartz-root" class="page">
           <Body {...componentData}>
             {LeftComponent}

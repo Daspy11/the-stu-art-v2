@@ -23,6 +23,7 @@ import Comments from "./Comments"
 import ParticleCanvas from "./ParticleCanvas"
 import ImageLightbox from "./ImageLightbox"
 import RecentWriting from "./RecentWriting"
+import FitFrames from "./FitFrames"
 
 export {
   ArticleTitle,
@@ -50,4 +51,5 @@ export {
   ParticleCanvas,
   ImageLightbox,
   RecentWriting,
+  FitFrames,
 }

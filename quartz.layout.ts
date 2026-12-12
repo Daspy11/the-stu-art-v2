@@ -14,6 +14,7 @@ export const sharedPageComponents: SharedLayout = {
   afterBody: [
     Component.ParticleCanvas(),
     Component.ImageLightbox(),
+    Component.FitFrames(),
     Component.RecentWriting(),
     /**
     Component.Comments({

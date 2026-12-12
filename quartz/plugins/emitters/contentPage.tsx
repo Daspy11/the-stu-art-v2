@@ -71,6 +71,9 @@ export const ContentPage: QuartzEmitterPlugin<Partial<FullPageLayout>> = (userOp
     footer: EmptyFooter,
   }
 
+  // `layout: full` pages have no side panel, so an embedded app gets the window's width
+  const fullOpts: FullPageLayout = { ...opts, right: [] }
+
   const { head: Head, header, beforeBody, pageBody, afterBody, left, right, footer: Footer } = opts
   const Header = HeaderConstructor()
   const Body = BodyConstructor()
@@ -132,7 +135,8 @@ export const ContentPage: QuartzEmitterPlugin<Partial<FullPageLayout>> = (userOp
           allFiles,
         }
 
-        const pageOpts = slug === "index" ? landingOpts : opts
+        const pageOpts =
+          slug === "index" ? landingOpts : file.data.frontmatter?.layout === "full" ? fullOpts : opts
         const content = renderPage(cfg, slug, componentData, pageOpts, externalResources)
         const fp = await write({
           ctx,

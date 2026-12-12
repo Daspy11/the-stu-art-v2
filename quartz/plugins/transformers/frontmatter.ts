@@ -110,6 +110,8 @@ declare module "vfile" {
         publish: boolean | string
         draft: boolean | string
         ai: boolean | string
+        // "full" drops the side panel and lets the page use the whole window, for embedded apps
+        layout: string
         lang: string
         enableToc: string
         cssclasses: string[]

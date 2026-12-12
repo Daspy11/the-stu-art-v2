@@ -12,7 +12,10 @@
 html,body{margin:0}
 body{background:var(--light);color:var(--ink);font:19px/1.45 "Crimson Pro",Georgia,serif;overflow-x:clip}
 .band{padding:clamp(16px,3vw,32px) max(4vw,16px)}
-.wrap{max-width:1080px;margin:0 auto}
+.wrap{max-width:1320px;margin:0 auto}
+.embedded header .wrap > div:first-child,.embedded footer{display:none}
+.embedded .band{padding-left:0;padding-right:0}
+.embedded header .wrap{justify-content:start}
 h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;color:var(--dark);margin:0}
 h1{font-size:clamp(32px,4.4vw,44px);line-height:1.1}
 h2{font-size:22px;line-height:1.25;margin-bottom:8px}
@@ -66,6 +69,7 @@ pre{background:#fff;border:1px solid var(--lightgray);border-radius:6px;padding:
 footer{color:var(--soft);font-size:16px}
 [hidden]{display:none!important}
 </style>
+<script>if (window.top !== window) document.documentElement.classList.add('embedded') // the page around it has the title</script>
 </head>
 <body>
 <header class="band"><div class="wrap">
