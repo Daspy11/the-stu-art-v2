@@ -42,10 +42,22 @@ button:focus-visible,.file:focus-within,input:focus-visible,select:focus-visible
 .chips button{min-height:36px;padding:0 12px;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
 .card{background:#fff;border:1px solid var(--lightgray);border-radius:8px;padding:18px}
-label.s{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;margin:8px 0;font-size:17px}
-label.s output{font:500 14px "IBM Plex Mono",ui-monospace,monospace;color:var(--dark);align-self:center}
+label.s{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:16px 0;font-size:17px;color:var(--dark)}
+label.s output{font:400 12px "IBM Plex Mono",ui-monospace,monospace;color:var(--gray);align-self:center}
 label.s small{grid-column:1/-1;color:var(--soft);font-size:15px}
-input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.ends{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;font-size:15px;font-style:italic;color:var(--soft);line-height:1.2}
+.ends i:last-child{text-align:right}
+input[type=range]{grid-column:1/-1;width:100%;height:30px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--acc) var(--p),var(--lightgray) var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--lightgray)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--acc)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .1s}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){input[type=range]::-webkit-slider-thumb{transition:none}}
+#fixes{margin:0 0 8px}
 input[type=text],textarea,select{font:17px "Crimson Pro",Georgia,serif;width:100%;padding:9px 12px;border-radius:6px;border:1px solid var(--gray);background:#fff;color:var(--ink)}
 #letters{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:15px}
 textarea{min-height:76px;resize:vertical}
@@ -90,16 +102,18 @@ footer{color:var(--soft);font-size:16px}
     <div><div class="hint" id="rectime">Get ready…</div><div id="big"></div></div>
     <button id="recstop">Stop</button>
     <div id="meter"><i></i></div>
-    <label class="s" style="grid-column:1/-1;margin:0">Pace<output id="o-pace"></output><input type="range" id="pace" min="0.5" max="1.6" step="0.05"><small>Read each letter as it shows, in a steady voice; the gaps between them are what the cutter looks for.</small></label>
+    <label class="s" style="grid-column:1/-1;margin:0"><span>Pace</span><output id="o-pace"></output><input type="range" id="pace" min="0.5" max="1.6" step="0.05"><span class="ends"><i>quick-fire</i><i>leisurely</i></span><small>Read each letter as it shows, in a steady voice; the gaps between them are what the cutter looks for.</small></label>
   </div>
   <h2 id="srcname">Demo recording</h2>
   <canvas id="wave" aria-label="Recording waveform with letter cuts"></canvas>
   <p class="status" id="status">Working…</p>
-  <p class="hint">Drag the dashed line to set how loud counts as a letter. Click a letter to hear its clip, drag its edges to fix a cut, shift-click to remove one, double-click a gap to add one. Ctrl+Z undoes. You can drop a file here too.</p>
+  <p class="hint" id="fixes"></p>
+  <div class="row"><button id="tune">Fine-tune the cuts</button><button id="redetect" hidden>Detect again</button><span class="hint">Click a letter on the waveform to hear it. You can drop a file here too.</span></div>
   <div class="chips" id="presets"><span class="hint">Start from a voice in Boatiful:</span></div>
   <div class="grid" style="margin-top:18px">
-    <div class="card"><h2>Cutting</h2><div id="g-cut"></div>
-      <label class="s" style="grid-template-columns:1fr">Letters, in the order they are read<input type="text" id="letters" spellcheck="false"><small>Moving a cutting slider redoes every cut, edits included.</small></label>
+    <div class="card" id="cutcard" hidden><h2>Cutting</h2>
+      <p class="hint">Drag the dashed line to set how loud counts as a letter. Drag a letter's edges to fix its cut, shift-click to remove one, double-click a gap to add one. Ctrl+Z undoes.</p><div id="g-cut"></div>
+      <label class="s" style="grid-template-columns:1fr">Letters, in the order they are read<input type="text" id="letters" spellcheck="false"><small>Moving a cutting slider redoes every cut, edits included. "Detect again" goes back to automatic.</small></label>
     </div>
     <div class="card"><h2>Sound</h2><div id="g-sound"></div>
       <p class="hint">Pitch shift keeps each clip the same length, as Boatiful's script does, so the cuts stay put.</p>
@@ -111,6 +125,7 @@ footer{color:var(--soft);font-size:16px}
   <div>
     <h2>Hear it talk</h2>
     <div class="box"><b id="who">Speaker</b><div id="typed"></div></div>
+    <div class="chips" id="examples"><span class="hint">Try:</span></div>
     <label class="s" style="grid-template-columns:1fr">Line<textarea id="line"></textarea></label>
     <div class="row"><button class="main" id="say">Say it</button><button id="stop">Stop</button>
       <span class="seg" role="group" aria-label="Voice kind"><button id="m-sample">Letters</button><button id="m-beep">Beeps</button></span></div>
@@ -156,52 +171,57 @@ const save = () => { try { localStorage.setItem('voice-maker', JSON.stringify(S)
 
 const SL = {
   cut: [
-    ['thr', 'Loudness that counts as a letter', -3.7, -1, 0.01, (v) => v.toFixed(4), true],
-    ['gap', 'Join sounds closer than', 20, 400, 10, (v) => v + ' ms'],
-    ['min', 'Shortest letter', 30, 300, 10, (v) => v + ' ms'],
-    ['lead', 'Lead-in kept before each cut', 0, 100, 10, (v) => v + ' ms'],
-    ['tail', 'Tail kept after each cut', 0, 120, 10, (v) => v + ' ms'],
+    ['thr', 'Loudness that counts as a letter', -3.7, -1, 0.01, (v) => v.toFixed(4), true, ['catches every breath', 'only the loud bits']],
+    ['gap', 'Join sounds closer than', 20, 400, 10, (v) => v + ' ms', false, ['keeps every sound apart', 'glues sounds together']],
+    ['min', 'Shortest letter', 30, 300, 10, (v) => v + ' ms', false, ['keeps tiny blips', 'only proper letters']],
+    ['lead', 'Lead-in kept before each cut', 0, 100, 10, (v) => v + ' ms', false, ['starts on the beat', 'soft run-up']],
+    ['tail', 'Tail kept after each cut', 0, 120, 10, (v) => v + ' ms', false, ['clipped short', 'lets it ring']],
   ],
   sound: [
-    ['pitch', 'Pitch shift', -12, 12, 0.1, (v) => (v > 0 ? '+' : '') + v.toFixed(1) + ' st (' + (2 ** (v / 12)).toFixed(2) + '×)'],
-    ['loud', 'Loudness (RMS target)', 0.02, 0.3, 0.01, (v) => v.toFixed(2)],
+    ['pitch', 'Pitch', -12, 12, 0.1, (v) => (v > 0 ? '+' : '') + v.toFixed(1) + ' st', false, ['gravelly giant', 'tiny chipmunk']],
+    ['loud', 'Loudness', 0.02, 0.3, 0.01, (v) => v.toFixed(2), false, ['whispery', 'shouty']],
   ],
   play: [
-    ['rate', 'Playback speed', 0.5, 3, 0.05, (v) => v.toFixed(2) + '×'],
-    ['vol', 'Volume', 0, 1, 0.05, (v) => v.toFixed(2)],
-    ['ms', 'Longest syllable', 30, 300, 5, (v) => v + ' ms'],
-    ['pause', 'Gap after each syllable', 0, 80, 1, (v) => v + ' ms'],
-    ['cps', 'Text speed', 10, 140, 1, (v) => v + ' letters/s'],
+    ['rate', 'Playback speed', 0.5, 3, 0.05, (v) => v.toFixed(2) + '×', false, ['sleepy drawl', 'three espressos']],
+    ['vol', 'Volume', 0, 1, 0.05, (v) => v.toFixed(2), false, ['mumbling', 'LOUD']],
+    ['ms', 'Longest syllable', 30, 300, 5, (v) => v + ' ms', false, ['tiny blips', 'whole syllables']],
+    ['pause', 'Gap after each syllable', 0, 80, 1, (v) => v + ' ms', false, ['machine gun', 'thoughtful']],
+    ['cps', 'Text speed', 10, 140, 1, (v) => v + '/s', false, ['dramatic', 'auctioneer']],
   ],
   beep: [
-    ['hz', 'Pitch', 60, 1200, 5, (v) => v + ' Hz'],
-    ['bvol', 'Volume', 0, 0.2, 0.005, (v) => v.toFixed(3)],
-    ['bms', 'Beep length', 5, 80, 1, (v) => v + ' ms'],
-    ['cps', 'Text speed', 10, 140, 1, (v) => v + ' letters/s'],
+    ['hz', 'Pitch', 60, 1200, 5, (v) => v + ' Hz', false, ['tuba', 'mosquito']],
+    ['bvol', 'Volume', 0, 0.2, 0.005, (v) => v.toFixed(3), false, ['polite', 'obnoxious']],
+    ['bms', 'Beep length', 5, 80, 1, (v) => v + ' ms', false, ['ticks', 'honks']],
+    ['cps', 'Text speed', 10, 140, 1, (v) => v + '/s', false, ['dramatic', 'auctioneer']],
   ],
 }
 const groups = { cut: 'g-cut', sound: 'g-sound', play: 'g-play', beep: 'g-beep' }
 for (const [g, list] of Object.entries(SL)) {
-  $(groups[g]).insertAdjacentHTML('afterbegin', list.map(([k, l, a, b, st]) =>
-    `<label class="s">${l}<output id="o-${g}-${k}"></output><input type="range" id="r-${g}-${k}" min="${a}" max="${b}" step="${st}"></label>`).join(''))
+  $(groups[g]).insertAdjacentHTML('afterbegin', list.map(([k, l, a, b, st, , , [lo, hi]]) =>
+    `<label class="s"><span>${l}</span><output id="o-${g}-${k}"></output><input type="range" id="r-${g}-${k}" min="${a}" max="${b}" step="${st}"><span class="ends"><i>${lo}</i><i>${hi}</i></span></label>`).join(''))
   for (const [k, , , , , fmt, log] of list) {
     const r = $(`r-${g}-${k}`)
     r.value = log ? Math.log10(S[k]) : S[k]
     r.addEventListener('input', () => {
       S[k] = log ? 10 ** +r.value : +r.value
       sync(); save()
-      if (g === 'cut') { autoCut(); later() } else if (g === 'sound') later()
+      if (g === 'cut') { manualCut(); later() } else if (g === 'sound') later()
       draw()
     })
   }
 }
+// the orange part of the track, up to the thumb
+const fill = (r) => r.style.setProperty('--p', ((+r.value - +r.min) / (+r.max - +r.min)) * 100 + '%')
+document.addEventListener('input', (e) => { if (e.target.type === 'range') fill(e.target) })
 function sync() {
   for (const [g, list] of Object.entries(SL)) for (const [k, , , , , fmt, log] of list) {
     $(`o-${g}-${k}`).textContent = fmt(S[k])
     const r = $(`r-${g}-${k}`)
     const want = log ? Math.log10(S[k]) : S[k]
     if (Math.abs(+r.value - want) > 1e-9) r.value = want
+    fill(r)
   }
+  fill($('pace'))
   $('who').textContent = S.name
   $('fw').textContent = S.name + '.wav'; $('fj').textContent = S.name + '.json'
   $('m-sample').classList.toggle('on', S.mode === 'sample'); $('m-beep').classList.toggle('on', S.mode === 'beep')
@@ -215,24 +235,24 @@ function sync() {
 
 // Boatiful's cast, from mich-voice.py and speech.ts
 const PRESETS = {
-  Mich: { thr: 0.008, gap: 220, pitch: 12 * Math.log2(0.9), rate: 1.8 },
-  Walter: { thr: 0.008, gap: 120, pitch: 12 * Math.log2(1.32 / 2), rate: 2 },
-  Etarp: { thr: 0.002, gap: 120, pitch: 0, rate: 1 },
-  Harry: { thr: 0.002, gap: 220, pitch: -12, rate: 1.8 },
-  Antoine: { thr: 0.002, gap: 220, pitch: -12, rate: 1.8 },
-  Tarq: { thr: 0.002, gap: 220, pitch: 0, rate: 1 },
-  'Sea horse': { thr: 0.016, gap: 80, pitch: 0, rate: 1 },
+  Mich: { pitch: 12 * Math.log2(0.9), rate: 1.8 },
+  Walter: { pitch: 12 * Math.log2(1.32 / 2), rate: 2 },
+  Etarp: { pitch: 0, rate: 1 },
+  Harry: { pitch: -12, rate: 1.8 },
+  Antoine: { pitch: -12, rate: 1.8 },
+  Tarq: { pitch: 0, rate: 1 },
+  'Sea horse': { pitch: 0, rate: 1 },
 }
 $('presets').insertAdjacentHTML('beforeend', Object.keys(PRESETS).map((n) => `<button data-p="${n}">${n}</button>`).join(''))
 $('presets').addEventListener('click', (e) => {
   const p = PRESETS[e.target.dataset?.p]; if (!p) return
-  Object.assign(S, p, { min: 80, lead: 30, tail: 40, loud: 0.1, vol: 0.65, ms: 110, pause: 12, mode: 'sample' })
-  sync(); save(); autoCut(); build(); draw()
+  Object.assign(S, p, { lead: 30, tail: 40, loud: 0.1, vol: 0.65, ms: 110, pause: 12, mode: 'sample' })
+  sync(); save(); build(); draw()
 })
 
 let ctx
 const audio = () => (ctx ??= new AudioContext())
-let src = null, energy = null, spans = [], clips = [], bank = null, bankBuf = null, marks = {}, sel = -1, undo = []
+let src = null, energy = null, spans = [], clips = [], bank = null, bankBuf = null, marks = {}, sel = -1, undo = [], fixes = [], tuning = false
 
 async function prepare(buffer, label) {
   $('status').textContent = 'Cleaning up the recording…'; $('status').className = 'status'
@@ -252,26 +272,94 @@ async function prepare(buffer, label) {
     energy[f] = Math.sqrt(sum / HOP)
   }
   $('srcname').textContent = label
-  undo = []; sel = -1
-  autoCut(); build(); draw()
+  undo = []; sel = -1; tuning = false
+  autoDetect(); build(); draw()
 }
 
-function autoCut() {
-  if (!energy) return
-  const on = Array.from(energy, (e) => e > S.thr)
-  const gap = Math.round(S.gap / 10), min = Math.round(S.min / 10)
-  let last = -1
-  for (let f = 0; f < on.length; f++) if (on[f]) {
-    if (last >= 0 && f - last - 1 > 0 && f - last - 1 < gap) for (let j = last + 1; j < f; j++) on[j] = true
-    last = f
-  }
-  spans = []
-  for (let f = 0; f < on.length; f++) {
-    if (!on[f]) continue
-    let b = f; while (b < on.length && on[b]) b++
-    if (b - f >= min) spans.push([f, b])
+// Sounds above the line, minus clicks and breaths, then joined across gaps shorter than `gap` frames.
+function cut(thr, gap) {
+  const raw = []
+  for (let f = 0; f < energy.length; f++) {
+    if (energy[f] <= thr) continue
+    let b = f; while (b < energy.length && energy[b] > thr) b++
+    if (b - f >= 2) raw.push([f, b])
     f = b
   }
+  const { kept, dropped } = blips(raw)
+  const out = []
+  for (const x of kept) {
+    const last = out[out.length - 1]
+    if (last && x[0] - last[1] < gap) last[1] = x[1]; else out.push([...x])
+  }
+  return { kept: out, dropped }
+}
+const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0
+const sum = ([a, b]) => { let t = 0; for (let f = a; f < b; f++) t += energy[f]; return t }
+// A click is far shorter than a letter, a breath far quieter; measured against the biggest sounds,
+// since there should be one per letter.
+function blips(list) {
+  const big = [...list].sort((x, y) => sum(y) - sum(x)).slice(0, S.letters.length)
+  if (big.length < 4) return { kept: list, dropped: 0 }
+  const len = median(big.map(([a, b]) => b - a)), loud = median(big.map(sum))
+  const kept = list.filter((x) => x[1] - x[0] >= len * 0.35 && sum(x) >= loud * 0.08)
+  return { kept, dropped: list.filter((x) => x[1] - x[0] >= 3).length - kept.filter((x) => x[1] - x[0] >= 3).length }
+}
+function manualCut() {
+  if (!energy) return
+  const min = Math.round(S.min / 10)
+  spans = cut(S.thr, Math.round(S.gap / 10)).kept.filter(([a, b]) => b - a >= min)
+  fixes = []; $('redetect').hidden = false
+}
+function autoDetect() {
+  if (!energy) return
+  const want = S.letters.length
+  const sorted = Float32Array.from(energy).sort()
+  const floor = sorted[Math.floor(sorted.length * 0.1)], loud = sorted[Math.floor(sorted.length * 0.99)]
+  const lo = Math.max(floor * 1.5, 1e-4), hi = Math.max(lo * 2, loud * 0.5)
+  const thrs = Array.from({ length: 48 }, (_, i) => lo * (hi / lo) ** (i / 47))
+  // Try every loudness line and join gap; the setting that holds the right count over the widest
+  // range of loudness is the least fragile. Failing that, the closest count gets repaired below.
+  let best = null
+  for (const gap of [12, 8, 16, 22, 5, 30]) {
+    const tries = thrs.map((t) => ({ t, gap, ...cut(t, gap) }))
+    let run = 0
+    tries.forEach((x, i) => {
+      run = x.kept.length === want ? run + 1 : 0
+      const mid = tries[i - Math.floor(run / 2)]
+      const score = run ? 1000 + run : -Math.abs(x.kept.length - want) + (x.kept.length > want ? 0.5 : 0)
+      if (!best || score > best.score) best = { ...(run ? mid : x), score }
+    })
+  }
+  let list = best.kept.map((x) => [...x]), joined = 0, split = 0
+  while (list.length > want) {
+    // a letter that broke in two (W is two syllables): its halves sit closest together
+    let k = 0, g = Infinity
+    for (let i = 0; i < list.length - 1; i++) { const d = list[i + 1][0] - list[i][1]; if (d < g) { g = d; k = i } }
+    list.splice(k, 2, [list[k][0], list[k + 1][1]]); joined++
+  }
+  while (list.length < want) {
+    // two letters read without a breath: split the longest at its quietest moment
+    const ml = median(list.map(([a, b]) => b - a))
+    let k = -1, L = 0
+    list.forEach(([a, b], i) => { if (b - a > L) { L = b - a; k = i } })
+    if (k < 0 || L < ml * 1.5) break
+    const [a, b] = list[k], edge = Math.floor(L * 0.2)
+    let m = a + edge
+    for (let f = a + edge; f < b - edge; f++) if (energy[f] < energy[m]) m = f
+    list.splice(k, 1, [a, m], [m + 1, b]); split++
+  }
+  spans = list
+  Object.assign(S, { thr: best.t, gap: best.gap * 10, min: 30 })
+  fixes = []
+  if (best.dropped) fixes.push(`ignored ${best.dropped} click${best.dropped > 1 ? 's' : ''} or breath${best.dropped > 1 ? 's' : ''}`)
+  if (joined) fixes.push(`joined ${joined} letter${joined > 1 ? 's' : ''} that broke in two`)
+  if (split) fixes.push(`split ${split} pair${split > 1 ? 's' : ''} of letters that ran together`)
+  let clipped = 0
+  for (let i = 0; i < src.length; i++) if (Math.abs(src[i]) > 0.98) clipped++
+  if (clipped > 50) fixes.push('the recording distorts in places (too close to the mic?), but it should still work')
+  if (loud < 0.004) fixes.push('the recording is very quiet, so each letter was turned up')
+  $('redetect').hidden = true
+  sync()
 }
 
 function stretch(x, k) {
@@ -343,6 +431,10 @@ function build() {
   st.textContent = n === want ? `All ${want} letters found.`
     : n > want ? `${n} sounds found, ${want} expected. Raise the loudness line or join sounds that are further apart.`
     : `${n} of ${want} letters found. Lower the loudness line or shorten the join.`
+  const f = fixes.join('; ')
+  $('fixes').textContent = f ? f[0].toUpperCase() + f.slice(1) + '.' : ''
+  $('cutcard').hidden = n === want && !tuning
+  $('tune').hidden = !$('cutcard').hidden
   pads()
 }
 
@@ -426,7 +518,24 @@ $('line').oninput = (e) => { S.line = e.target.value; save() }
 $('name').value = S.name
 $('name').oninput = (e) => { S.name = e.target.value.trim() || 'speaker'; sync(); save() }
 $('letters').value = S.letters
-$('letters').oninput = (e) => { S.letters = e.target.value.toLowerCase().replace(/\s+/g, '') || 'abcdefghijklmnopqrstuvwxyz'; save(); build(); draw() }
+$('letters').oninput = (e) => { S.letters = e.target.value.toLowerCase().replace(/\s+/g, '') || 'abcdefghijklmnopqrstuvwxyz'; save(); if ($('redetect').hidden) autoDetect(); build(); draw() }
+$('tune').onclick = () => { tuning = true; build(); $('cutcard').scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }
+$('redetect').onclick = () => { undo.push(spans.map((x) => [...x])); autoDetect(); build(); draw() }
+const EXAMPLES = {
+  'Every letter': 'the quick brown fox jumps over the lazy dog. sphinx of black quartz, judge my vow.',
+  Shopkeeper: 'welcome, traveller! i sell potions. the potions are water. please buy the water. i have a family. the family is also water.',
+  'Weather guy': "i have stood in this exact spot for eleven years and not one person has asked me about the weather. ask me about the weather. it's nice out.",
+  'A rock': "you found a rock! it's a pretty good rock. it does nothing. you can't put it down. it is yours now, forever.",
+  Thinking: 'hmm. hmmm. hmmmmmmmmm. yes. no. hmm. let me think about it for another forty minutes.',
+  Villain: 'you fool! you absolute walnut! you have walked directly into my trap, which i set up about four minutes ago and am honestly very proud of.',
+  Copypasta: "excuse me, i couldn't help but notice you're reading this out loud. i too read things out loud. in fact i have read out loud every cereal box i have ever owned, front and back, ingredients included. you may think this makes me weird. i think it makes me informed. riboflavin. riboflavin. riboflavin. i rest my case.",
+  Scream: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+}
+$('examples').insertAdjacentHTML('beforeend', Object.keys(EXAMPLES).map((n) => `<button data-x="${n}">${n}</button>`).join(''))
+$('examples').addEventListener('click', (e) => {
+  const t = EXAMPLES[e.target.dataset?.x]; if (!t) return
+  S.line = t; $('line').value = t; save(); say()
+})
 document.addEventListener('keydown', (e) => {
   if (e.target.closest('input,textarea,select')) return
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { if (undo.length) { spans = undo.pop(); build(); draw() } e.preventDefault(); return }
@@ -498,7 +607,7 @@ cv.addEventListener('pointermove', (e) => {
   if (!drag) { const h = hit(x, y); cv.style.cursor = h ? (h.kind === 'thr' ? 'ns-resize' : h.kind === 'edge' ? 'ew-resize' : 'pointer') : 'default'; return }
   if (drag.kind === 'thr') {
     const t = (view.bot - y) / (view.bot - view.top) * 3.2 - 3.5
-    S.thr = Math.min(0.1, Math.max(2e-4, 10 ** t)); sync(); autoCut(); draw(); later(); save()
+    S.thr = Math.min(0.1, Math.max(2e-4, 10 ** t)); sync(); manualCut(); draw(); later(); save()
   } else if (drag.kind === 'edge') {
     const f = Math.round((x / view.w) * view.nf), s = spans[drag.i]
     const loB = drag.i ? spans[drag.i - 1][1] + 1 : 0, hiB = drag.i < spans.length - 1 ? spans[drag.i + 1][0] - 1 : view.nf
@@ -511,7 +620,7 @@ cv.addEventListener('pointerdown', (e) => {
   if (!h) return
   cv.setPointerCapture(e.pointerId)
   if (h.kind === 'span') {
-    if (e.shiftKey) { undo.push(spans.map((s) => [...s])); spans.splice(h.i, 1); sel = -1; build(); draw(); return }
+    if (e.shiftKey) { (undo.push(spans.map((s) => [...s])), $('redetect').hidden = false); spans.splice(h.i, 1); sel = -1; build(); draw(); return }
     sel = h.i; draw()
     const c = audio(); c.resume()
     const clip = clips[h.i]; if (!clip) return
@@ -519,7 +628,7 @@ cv.addEventListener('pointerdown', (e) => {
     const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start()
     return
   }
-  if (h.kind === 'edge') undo.push(spans.map((s) => [...s]))
+  if (h.kind === 'edge') (undo.push(spans.map((s) => [...s])), $('redetect').hidden = false)
   drag = h
 })
 cv.addEventListener('pointerup', () => { if (drag?.kind === 'edge') { build(); draw() } drag = null })
@@ -528,7 +637,7 @@ cv.addEventListener('dblclick', (e) => {
   const f = Math.round((x / view.w) * view.nf)
   const prev = spans.filter(([, b]) => b < f).length
   const lo = prev ? spans[prev - 1][1] + 1 : 0, hi = prev < spans.length ? spans[prev][0] - 1 : view.nf
-  undo.push(spans.map((s) => [...s]))
+  (undo.push(spans.map((s) => [...s])), $('redetect').hidden = false)
   spans.splice(prev, 0, [Math.max(lo, f - 12), Math.min(hi, f + 12)])
   sel = prev; build(); draw()
 })

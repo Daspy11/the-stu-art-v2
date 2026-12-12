@@ -21,7 +21,8 @@ This is the tool that does the cutting, rebuilt from the Python script we used f
 ## Things to try
 
 - Press *Record*, read each letter as it comes up, and leave a breath between them. The gaps are what the cutter looks for.
-- If it doesn't find all 26, drag the yellow line up or down until it does. Click a letter on the waveform to hear its clip.
+- It sorts out the usual slips by itself: mouth clicks and breaths, a letter that breaks in two (W is two syllables), and two letters said without a gap. The cutting controls only show up if it still can't find all 26, or if you ask for them.
+- Try the lines under *Hear it talk*: a shopkeeper, a villain, a scream.
 - Try the voices from Boatiful as starting points. Harry and Antoine are pitched down an octave and then played back at 1.8× speed.
 - *Save voice pack* gives you a `.wav` with every letter in it and a `.json` that says where each one starts.
 
