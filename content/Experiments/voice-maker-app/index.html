@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letter voice maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600&family=Crimson+Pro:wght@400;600&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{--light:#FAF9F6;--lightgray:#e9e9e8;--gray:#d3d2d1;--ink:rgba(0,0,0,.87);--dark:#363534;--soft:#6d6a66;--acc:#E85530;--acc2:#f66f4e;--hl:rgba(232,85,48,.15);--mark:#fff236}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--light);color:var(--ink);font:19px/1.45 "Crimson Pro",Georgia,serif;overflow-x:clip}
+.band{padding:clamp(16px,3vw,32px) max(4vw,16px)}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;color:var(--dark);margin:0}
+h1{font-size:clamp(32px,4.4vw,44px);line-height:1.1}
+h2{font-size:22px;line-height:1.25;margin-bottom:8px}
+p{margin:6px 0}
+code{font:.82em "IBM Plex Mono",ui-monospace,monospace;background:var(--lightgray);border-radius:5px;padding:1px 5px}
+.lede{color:var(--soft);max-width:62ch}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+button,.file{font:600 17px "Crimson Pro",Georgia,serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--gray);background:var(--light);color:var(--dark);cursor:pointer;display:inline-flex;align-items:center;gap:8px;position:relative}
+button:hover,.file:hover{border-color:var(--acc);color:var(--acc)}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+button.main:hover{background:var(--acc2);border-color:var(--acc2);color:#fff}
+button:focus-visible,.file:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stage{border-top:1px solid var(--lightgray)}
+#wave{display:block;width:100%;height:clamp(200px,30vw,300px);border-radius:8px;background:var(--dark);touch-action:none}
+.status{font-weight:600;margin:12px 0 4px}
+.status.ok{color:#2f7d4a}.status.bad{color:var(--acc)}
+.hint{font-size:16px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.chips button{min-height:36px;padding:0 12px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.card{background:#fff;border:1px solid var(--lightgray);border-radius:8px;padding:18px}
+label.s{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;margin:8px 0;font-size:17px}
+label.s output{font:500 14px "IBM Plex Mono",ui-monospace,monospace;color:var(--dark);align-self:center}
+label.s small{grid-column:1/-1;color:var(--soft);font-size:15px}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+input[type=text],textarea,select{font:17px "Crimson Pro",Georgia,serif;width:100%;padding:9px 12px;border-radius:6px;border:1px solid var(--gray);background:#fff;color:var(--ink)}
+#letters{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:15px}
+textarea{min-height:76px;resize:vertical}
+#recpanel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:center;background:#fff;border:1px solid var(--lightgray);border-radius:8px;padding:20px;margin-bottom:16px}
+#big{font:600 clamp(72px,14vw,140px)/1 "Source Serif 4",Georgia,serif;color:var(--dark);min-height:1em}
+#big small{font-size:.32em;color:var(--gray);margin-left:.4em}
+#meter{height:8px;border-radius:4px;background:var(--lightgray);overflow:hidden;grid-column:1/-1}
+#meter i{display:block;height:100%;width:0;background:var(--acc)}
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.pads button{min-height:52px;padding:0;justify-content:center;flex-direction:column;gap:0;font:600 20px "Source Serif 4",Georgia,serif}
+.pads button small{font:400 11px "IBM Plex Mono",monospace;color:var(--soft)}
+.pads button[disabled]{opacity:.35;cursor:default}
+.pads button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.pads button.on small{color:#fff}
+.box{background:var(--dark);border:3px solid var(--light);border-radius:6px;box-shadow:0 0 0 3px var(--dark);padding:16px 20px 20px;color:var(--light);font:16px/1.7 Silkscreen,monospace;min-height:130px;margin:22px 3px 14px}
+.box b{display:inline-block;background:var(--acc);color:#fff;font-weight:400;padding:0 10px;margin:-30px 0 8px;border-radius:4px}
+.box div{white-space:pre-wrap;overflow-wrap:anywhere}
+.seg{display:inline-flex;border:1px solid var(--gray);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:42px}
+.seg button.on{background:var(--dark);color:var(--light)}
+pre{background:#fff;border:1px solid var(--lightgray);border-radius:6px;padding:12px;font:14px/1.5 "IBM Plex Mono",ui-monospace,monospace;overflow-x:auto;margin:8px 0}
+.note{font-size:16px;color:var(--soft)}
+.save{background:#fff;border-top:1px solid var(--lightgray)}
+footer{color:var(--soft);font-size:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>Letter voice maker</h1>
+  <p class="lede">Record someone reading A to Z, drop it in, and get a babble voice for a character: one short sound per letter, played as the text types out.</p></div>
+  <div class="row">
+    <button class="main" id="rec">Record</button>
+    <label class="file">Load a recording<input type="file" id="file" accept="audio/*"></label>
+    <button id="demo">Use the demo</button>
+  </div>
+</div></header>
+
+<section class="band stage"><div class="wrap">
+  <div id="recpanel" hidden>
+    <div><div class="hint" id="rectime">Get ready…</div><div id="big"></div></div>
+    <button id="recstop">Stop</button>
+    <div id="meter"><i></i></div>
+    <label class="s" style="grid-column:1/-1;margin:0">Pace<output id="o-pace"></output><input type="range" id="pace" min="0.5" max="1.6" step="0.05"><small>Read each letter as it shows, in a steady voice; the gaps between them are what the cutter looks for.</small></label>
+  </div>
+  <h2 id="srcname">Demo recording</h2>
+  <canvas id="wave" aria-label="Recording waveform with letter cuts"></canvas>
+  <p class="status" id="status">Working…</p>
+  <p class="hint">Drag the dashed line to set how loud counts as a letter. Click a letter to hear its clip, drag its edges to fix a cut, shift-click to remove one, double-click a gap to add one. Ctrl+Z undoes. You can drop a file here too.</p>
+  <div class="chips" id="presets"><span class="hint">Start from a voice in Boatiful:</span></div>
+  <div class="grid" style="margin-top:18px">
+    <div class="card"><h2>Cutting</h2><div id="g-cut"></div>
+      <label class="s" style="grid-template-columns:1fr">Letters, in the order they are read<input type="text" id="letters" spellcheck="false"><small>Moving a cutting slider redoes every cut, edits included.</small></label>
+    </div>
+    <div class="card"><h2>Sound</h2><div id="g-sound"></div>
+      <p class="hint">Pitch shift keeps each clip the same length, as Boatiful's script does, so the cuts stay put.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap grid">
+  <div>
+    <h2>Hear it talk</h2>
+    <div class="box"><b id="who">Speaker</b><div id="typed"></div></div>
+    <label class="s" style="grid-template-columns:1fr">Line<textarea id="line"></textarea></label>
+    <div class="row"><button class="main" id="say">Say it</button><button id="stop">Stop</button>
+      <span class="seg" role="group" aria-label="Voice kind"><button id="m-sample">Letters</button><button id="m-beep">Beeps</button></span></div>
+    <h2 style="margin-top:22px">Letters as the game plays them</h2>
+    <div class="pads" id="pads"></div>
+    <p class="note">Typing a letter on your keyboard plays it too, when no box has focus.</p>
+  </div>
+  <div class="card">
+    <h2>Playback</h2>
+    <div id="g-play"></div>
+    <div id="g-beep" hidden><label class="s">Wave<select id="wavekind"><option>square</option><option>sine</option><option>triangle</option><option>sawtooth</option></select></label></div>
+  </div>
+</div></section>
+
+<section class="band save"><div class="wrap grid">
+  <div>
+    <h2>Save it</h2>
+    <label class="s" style="grid-template-columns:1fr">Speaker name<input type="text" id="name" spellcheck="false"></label>
+    <div class="row"><button class="main" id="savezip">Save voice pack (.zip)</button><button id="copyjson">Copy letter map</button><button id="savetake" hidden>Save the raw recording</button></div>
+    <p class="note" id="savemsg">The pack holds <code id="fw">name.wav</code> (mono, 24 kHz, 16-bit) and <code id="fj">name.json</code>, each letter's [start, duration] in seconds: the format Boatiful's <code>speak()</code> reads.</p>
+  </div>
+  <div>
+    <h2>Settings for the game</h2>
+    <div class="row"><button id="copyvoice">Copy</button></div>
+    <pre id="voiceline"></pre>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Everything runs in your browser; the recording never leaves this page. </div></footer>
+
+<script>
+{
+const $ = (id) => document.getElementById(id)
+const RATE = 24000, HOP = 240 // 10 ms frames at 24 kHz, as in mich-voice.py
+const S = {
+  name: 'speaker', letters: 'abcdefghijklmnopqrstuvwxyz', thr: 0.008, gap: 220, min: 80, lead: 30, tail: 40,
+  pitch: 0, loud: 0.1, mode: 'sample', rate: 1.8, vol: 0.65, ms: 110, pause: 12, cps: 71,
+  hz: 330, wave: 'square', bvol: 0.035, bms: 22,
+  pace: 0.9, line: 'hello there! welcome aboard, we have the freshest salad in the solar system.'
+}
+try { Object.assign(S, JSON.parse(localStorage.getItem('voice-maker') || '{}')) } catch {}
+const save = () => { try { localStorage.setItem('voice-maker', JSON.stringify(S)) } catch {} }
+
+const SL = {
+  cut: [
+    ['thr', 'Loudness that counts as a letter', -3.7, -1, 0.01, (v) => v.toFixed(4), true],
+    ['gap', 'Join sounds closer than', 20, 400, 10, (v) => v + ' ms'],
+    ['min', 'Shortest letter', 30, 300, 10, (v) => v + ' ms'],
+    ['lead', 'Lead-in kept before each cut', 0, 100, 10, (v) => v + ' ms'],
+    ['tail', 'Tail kept after each cut', 0, 120, 10, (v) => v + ' ms'],
+  ],
+  sound: [
+    ['pitch', 'Pitch shift', -12, 12, 0.1, (v) => (v > 0 ? '+' : '') + v.toFixed(1) + ' st (' + (2 ** (v / 12)).toFixed(2) + '×)'],
+    ['loud', 'Loudness (RMS target)', 0.02, 0.3, 0.01, (v) => v.toFixed(2)],
+  ],
+  play: [
+    ['rate', 'Playback speed', 0.5, 3, 0.05, (v) => v.toFixed(2) + '×'],
+    ['vol', 'Volume', 0, 1, 0.05, (v) => v.toFixed(2)],
+    ['ms', 'Longest syllable', 30, 300, 5, (v) => v + ' ms'],
+    ['pause', 'Gap after each syllable', 0, 80, 1, (v) => v + ' ms'],
+    ['cps', 'Text speed', 10, 140, 1, (v) => v + ' letters/s'],
+  ],
+  beep: [
+    ['hz', 'Pitch', 60, 1200, 5, (v) => v + ' Hz'],
+    ['bvol', 'Volume', 0, 0.2, 0.005, (v) => v.toFixed(3)],
+    ['bms', 'Beep length', 5, 80, 1, (v) => v + ' ms'],
+    ['cps', 'Text speed', 10, 140, 1, (v) => v + ' letters/s'],
+  ],
+}
+const groups = { cut: 'g-cut', sound: 'g-sound', play: 'g-play', beep: 'g-beep' }
+for (const [g, list] of Object.entries(SL)) {
+  $(groups[g]).insertAdjacentHTML('afterbegin', list.map(([k, l, a, b, st]) =>
+    `<label class="s">${l}<output id="o-${g}-${k}"></output><input type="range" id="r-${g}-${k}" min="${a}" max="${b}" step="${st}"></label>`).join(''))
+  for (const [k, , , , , fmt, log] of list) {
+    const r = $(`r-${g}-${k}`)
+    r.value = log ? Math.log10(S[k]) : S[k]
+    r.addEventListener('input', () => {
+      S[k] = log ? 10 ** +r.value : +r.value
+      sync(); save()
+      if (g === 'cut') { autoCut(); later() } else if (g === 'sound') later()
+      draw()
+    })
+  }
+}
+function sync() {
+  for (const [g, list] of Object.entries(SL)) for (const [k, , , , , fmt, log] of list) {
+    $(`o-${g}-${k}`).textContent = fmt(S[k])
+    const r = $(`r-${g}-${k}`)
+    const want = log ? Math.log10(S[k]) : S[k]
+    if (Math.abs(+r.value - want) > 1e-9) r.value = want
+  }
+  $('who').textContent = S.name
+  $('fw').textContent = S.name + '.wav'; $('fj').textContent = S.name + '.json'
+  $('m-sample').classList.toggle('on', S.mode === 'sample'); $('m-beep').classList.toggle('on', S.mode === 'beep')
+  $('g-play').hidden = S.mode !== 'sample'; $('g-beep').hidden = S.mode !== 'beep'
+  $('wavekind').value = S.wave
+  const key = /^[a-z_$][\w$]*$/i.test(S.name) ? S.name : JSON.stringify(S.name)
+  $('voiceline').textContent = S.mode === 'sample'
+    ? `${key}: { sample: 'voices/${S.name}', rate: ${S.rate}, volume: ${S.vol}, ms: ${S.ms}, gap: ${S.pause} },`
+    : `${key}: { hz: ${S.hz}, wave: '${S.wave}', volume: ${S.bvol}, ms: ${S.bms} },`
+}
+
+// Boatiful's cast, from mich-voice.py and speech.ts
+const PRESETS = {
+  Mich: { thr: 0.008, gap: 220, pitch: 12 * Math.log2(0.9), rate: 1.8 },
+  Walter: { thr: 0.008, gap: 120, pitch: 12 * Math.log2(1.32 / 2), rate: 2 },
+  Etarp: { thr: 0.002, gap: 120, pitch: 0, rate: 1 },
+  Harry: { thr: 0.002, gap: 220, pitch: -12, rate: 1.8 },
+  Antoine: { thr: 0.002, gap: 220, pitch: -12, rate: 1.8 },
+  Tarq: { thr: 0.002, gap: 220, pitch: 0, rate: 1 },
+  'Sea horse': { thr: 0.016, gap: 80, pitch: 0, rate: 1 },
+}
+$('presets').insertAdjacentHTML('beforeend', Object.keys(PRESETS).map((n) => `<button data-p="${n}">${n}</button>`).join(''))
+$('presets').addEventListener('click', (e) => {
+  const p = PRESETS[e.target.dataset?.p]; if (!p) return
+  Object.assign(S, p, { min: 80, lead: 30, tail: 40, loud: 0.1, vol: 0.65, ms: 110, pause: 12, mode: 'sample' })
+  sync(); save(); autoCut(); build(); draw()
+})
+
+let ctx
+const audio = () => (ctx ??= new AudioContext())
+let src = null, energy = null, spans = [], clips = [], bank = null, bankBuf = null, marks = {}, sel = -1, undo = []
+
+async function prepare(buffer, label) {
+  $('status').textContent = 'Cleaning up the recording…'; $('status').className = 'status'
+  const len = Math.ceil(buffer.duration * RATE)
+  const off = new OfflineAudioContext(1, len, RATE)
+  const s = off.createBufferSource(); s.buffer = buffer
+  // Remove rumble and high hiss, as the script's 80–8000 Hz band-pass does.
+  const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 80
+  const hp2 = off.createBiquadFilter(); hp2.type = 'highpass'; hp2.frequency.value = 80
+  const lp = off.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 8000
+  s.connect(hp); hp.connect(hp2); hp2.connect(lp); lp.connect(off.destination); s.start()
+  src = (await off.startRendering()).getChannelData(0)
+  energy = new Float32Array(Math.floor(src.length / HOP))
+  for (let f = 0; f < energy.length; f++) {
+    let sum = 0
+    for (let i = f * HOP; i < (f + 1) * HOP; i++) sum += src[i] * src[i]
+    energy[f] = Math.sqrt(sum / HOP)
+  }
+  $('srcname').textContent = label
+  undo = []; sel = -1
+  autoCut(); build(); draw()
+}
+
+function autoCut() {
+  if (!energy) return
+  const on = Array.from(energy, (e) => e > S.thr)
+  const gap = Math.round(S.gap / 10), min = Math.round(S.min / 10)
+  let last = -1
+  for (let f = 0; f < on.length; f++) if (on[f]) {
+    if (last >= 0 && f - last - 1 > 0 && f - last - 1 < gap) for (let j = last + 1; j < f; j++) on[j] = true
+    last = f
+  }
+  spans = []
+  for (let f = 0; f < on.length; f++) {
+    if (!on[f]) continue
+    let b = f; while (b < on.length && on[b]) b++
+    if (b - f >= min) spans.push([f, b])
+    f = b
+  }
+}
+
+function stretch(x, k) {
+  // WSOLA: overlap-add windows, each nudged to line up with the waveform already written.
+  const N = 768, Hs = 384, D = 160, Ha = Hs / k
+  const outLen = Math.ceil(x.length * k) + N
+  const out = new Float32Array(outLen), norm = new Float32Array(outLen)
+  const win = Float32Array.from({ length: N }, (_, j) => 0.5 - 0.5 * Math.cos((2 * Math.PI * j) / N))
+  let prev = 0
+  for (let n = 0; n * Hs < outLen - N; n++) {
+    const nom = Math.round(n * Ha); if (nom >= x.length) break
+    let best = 0
+    if (n > 0) {
+      let bc = -Infinity
+      const nat = prev + Hs
+      for (let d = -D; d <= D; d += 2) {
+        const p = nom + d; if (p < 0 || p >= x.length) continue
+        let c = 0
+        for (let j = 0; j < N; j += 4) c += (x[p + j] || 0) * (x[nat + j] || 0)
+        if (c > bc) { bc = c; best = d }
+      }
+    }
+    const p = Math.max(0, nom + best), os = n * Hs
+    for (let j = 0; j < N; j++) { out[os + j] += (x[p + j] || 0) * win[j]; norm[os + j] += win[j] }
+    prev = p
+  }
+  for (let i = 0; i < outLen; i++) if (norm[i] > 1e-3) out[i] /= norm[i]
+  return out
+}
+function shift(x, steps) {
+  const r = 2 ** (steps / 12), s = stretch(x, r)
+  return Float32Array.from({ length: x.length }, (_, i) => {
+    const t = i * r, a = Math.floor(t), f = t - a
+    return (s[a] || 0) * (1 - f) + (s[a + 1] || 0) * f
+  })
+}
+
+let timer
+const later = () => { clearTimeout(timer); timer = setTimeout(() => { build(); draw() }, 140) }
+function build() {
+  if (!src) return
+  const letters = S.letters
+  clips = []; marks = {}
+  const parts = []
+  let cursor = 0
+  spans.slice(0, letters.length).forEach(([a, b], i) => {
+    const start = Math.max(0, (a - S.lead / 10) * HOP), end = Math.min(src.length, (b + S.tail / 10) * HOP)
+    let c = src.slice(start, end)
+    if (Math.abs(S.pitch) > 0.05) c = shift(c, S.pitch)
+    let sq = 0, pk = 0
+    for (const v of c) { sq += v * v; pk = Math.max(pk, Math.abs(v)) }
+    const g = Math.min(S.loud / Math.max(Math.sqrt(sq / c.length), 1e-6), 0.8 / Math.max(pk, 1e-6))
+    for (let j = 0; j < c.length; j++) c[j] *= g
+    for (let j = 0; j < Math.min(96, c.length); j++) c[j] *= j / 96
+    for (let j = 0; j < Math.min(192, c.length); j++) c[c.length - 1 - j] *= j / 192
+    clips.push(c)
+    marks[letters[i]] = [+(cursor / RATE).toFixed(6), +(c.length / RATE).toFixed(6)]
+    parts.push(c, new Float32Array(1200))
+    cursor += c.length + 1200
+  })
+  bank = new Float32Array(cursor)
+  let o = 0
+  for (const p of parts) { bank.set(p, o); o += p.length }
+  bankBuf = null
+  if (bank.length) { bankBuf = audio().createBuffer(1, bank.length, RATE); bankBuf.copyToChannel(bank, 0) }
+  const n = spans.length, want = letters.length
+  const st = $('status')
+  st.className = 'status ' + (n === want ? 'ok' : 'bad')
+  st.textContent = n === want ? `All ${want} letters found.`
+    : n > want ? `${n} sounds found, ${want} expected. Raise the loudness line or join sounds that are further apart.`
+    : `${n} of ${want} letters found. Lower the loudness line or shorten the join.`
+  pads()
+}
+
+function pads() {
+  $('pads').innerHTML = [...S.letters].map((l) => {
+    const m = marks[l]
+    return `<button data-l="${encodeURIComponent(l)}" ${m ? '' : 'disabled'}><span></span><small>${m ? Math.round(m[1] * 1000) + ' ms' : 'none'}</small></button>`
+  }).join('')
+  $('pads').querySelectorAll('button').forEach((b) => { b.firstChild.textContent = decodeURIComponent(b.dataset.l).toUpperCase() })
+}
+$('pads').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return
+  audio().resume(); sp.until = 0
+  play(decodeURIComponent(b.dataset.l))
+})
+
+const sp = { until: 0 }
+function flash(l) {
+  const b = $('pads').querySelector(`[data-l="${CSS.escape(encodeURIComponent(l))}"]`)
+  if (!b) return
+  b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 120)
+}
+function play(l) {
+  // speak() from Boatiful's speech.ts: never queue behind fast text, never overlap syllables.
+  const c = audio(), m = marks[l]
+  if (!m || !bankBuf || c.currentTime < sp.until) return
+  const at = c.currentTime, dur = Math.min(S.ms / 1000, m[1] / S.rate)
+  const s = c.createBufferSource(), g = c.createGain()
+  s.buffer = bankBuf; s.playbackRate.setValueAtTime(S.rate, at)
+  g.gain.setValueAtTime(0, at)
+  g.gain.linearRampToValueAtTime(S.vol, at + 0.004)
+  g.gain.setValueAtTime(S.vol, at + Math.max(0.004, dur - 0.012))
+  g.gain.linearRampToValueAtTime(0, at + dur)
+  s.connect(g); g.connect(c.destination)
+  sp.until = at + dur + S.pause / 1000
+  s.start(at, m[0], dur * S.rate)
+  flash(l)
+}
+function beep(text) {
+  const c = audio()
+  let off = 0
+  for (const ch of text) {
+    const at = c.currentTime + off, end = at + S.bms / 1000
+    off += 0.014
+    if (!/[\p{L}\p{N}]/u.test(ch)) continue
+    const o = c.createOscillator(), g = c.createGain()
+    o.type = S.wave; o.frequency.setValueAtTime(S.hz, at)
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(S.bvol, at + 0.002); g.gain.linearRampToValueAtTime(0, end)
+    o.connect(g); g.connect(c.destination); o.start(at); o.stop(end)
+  }
+}
+function speak(text, from, to) {
+  if (to - from > 4) return
+  const slice = text.slice(from, to)
+  if (S.mode === 'beep') return beep(slice)
+  const l = [...slice.toLowerCase()].find((ch) => marks[ch])
+  if (l) play(l)
+}
+
+let raf = 0
+function say() {
+  cancelAnimationFrame(raf)
+  const c = audio(); c.resume(); sp.until = 0
+  const text = S.line, t0 = performance.now()
+  let count = 0
+  $('typed').textContent = ''
+  const tick = (now) => {
+    const n = Math.min(text.length, Math.floor(((now - t0) / 1000) * S.cps))
+    if (n > count) { speak(text, count, n); count = n; $('typed').textContent = text.slice(0, n) }
+    if (n < text.length) raf = requestAnimationFrame(tick)
+  }
+  raf = requestAnimationFrame(tick)
+}
+$('say').onclick = say
+$('stop').onclick = () => { cancelAnimationFrame(raf); $('typed').textContent = S.line }
+$('m-sample').onclick = () => { S.mode = 'sample'; sync(); save() }
+$('m-beep').onclick = () => { S.mode = 'beep'; sync(); save() }
+$('wavekind').onchange = (e) => { S.wave = e.target.value; sync(); save() }
+$('line').value = S.line
+$('line').oninput = (e) => { S.line = e.target.value; save() }
+$('name').value = S.name
+$('name').oninput = (e) => { S.name = e.target.value.trim() || 'speaker'; sync(); save() }
+$('letters').value = S.letters
+$('letters').oninput = (e) => { S.letters = e.target.value.toLowerCase().replace(/\s+/g, '') || 'abcdefghijklmnopqrstuvwxyz'; save(); build(); draw() }
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input,textarea,select')) return
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { if (undo.length) { spans = undo.pop(); build(); draw() } e.preventDefault(); return }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+  const l = e.key.toLowerCase()
+  if (marks[l]) { audio().resume(); sp.until = 0; S.mode === 'beep' ? beep(l) : play(l) }
+})
+
+const cv = $('wave')
+let view = null
+function draw() {
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr)
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  g.clearRect(0, 0, w, h)
+  if (!src) return
+  const nf = energy.length, top = 22, bot = h - 6
+  const fx = (f) => (f / nf) * w
+  const ey = (e) => { const t = (Math.log10(Math.max(e, 3e-4)) + 3.5) / 3.2; return bot - Math.min(1, Math.max(0, t)) * (bot - top) }
+  view = { w, h, nf, fx, ey, top, bot }
+  spans.forEach(([a, b], i) => {
+    const ok = i < S.letters.length
+    g.fillStyle = i === sel ? 'rgba(232,85,48,.6)' : ok ? 'rgba(232,85,48,.3)' : 'rgba(211,210,209,.25)'
+    g.fillRect(fx(a), top, Math.max(1, fx(b) - fx(a)), bot - top)
+    g.fillStyle = ok ? '#f8a58f' : '#d3d2d1'
+    g.font = '600 15px "Source Serif 4", Georgia, serif'; g.textAlign = 'center'
+    if (fx(b) - fx(a) > 4 || i % 2 === 0) g.fillText(ok ? S.letters[i].toUpperCase() : '?', (fx(a) + fx(b)) / 2, 15)
+  })
+  const mid = (top + bot) / 2, amp = (bot - top) / 2
+  g.fillStyle = 'rgba(250,249,246,.28)'
+  const per = src.length / w
+  for (let x = 0; x < w; x++) {
+    let lo = 0, hi = 0
+    const a = Math.floor(x * per), b = Math.min(src.length, Math.floor((x + 1) * per))
+    for (let i = a; i < b; i += 4) { const v = src[i]; if (v < lo) lo = v; if (v > hi) hi = v }
+    g.fillRect(x, mid - hi * amp, 1, Math.max(1, (hi - lo) * amp))
+  }
+  g.strokeStyle = '#FAF9F6'; g.lineWidth = 1.5; g.beginPath()
+  for (let x = 0; x < w; x++) {
+    const f = Math.floor((x / w) * nf); let e = 0
+    for (let j = f; j < Math.floor(((x + 1) / w) * nf) || j === f; j++) e = Math.max(e, energy[j] || 0)
+    x ? g.lineTo(x, ey(e)) : g.moveTo(x, ey(e))
+  }
+  g.stroke()
+  const ty = ey(S.thr)
+  g.strokeStyle = '#fff236'; g.lineWidth = 2; g.setLineDash([7, 5])
+  g.beginPath(); g.moveTo(0, ty); g.lineTo(w, ty); g.stroke(); g.setLineDash([])
+  g.fillStyle = '#fff236'; g.textAlign = 'right'; g.font = '500 12px "IBM Plex Mono", monospace'
+  g.fillText(S.thr.toFixed(4), w - 6, ty - 6)
+}
+new ResizeObserver(draw).observe(cv)
+
+let drag = null
+const hit = (x, y) => {
+  if (!view) return null
+  if (Math.abs(y - view.ey(S.thr)) < 7) return { kind: 'thr' }
+  for (let i = 0; i < spans.length; i++) {
+    const [a, b] = spans[i]
+    if (Math.abs(x - view.fx(a)) < 6) return { kind: 'edge', i, e: 0 }
+    if (Math.abs(x - view.fx(b)) < 6) return { kind: 'edge', i, e: 1 }
+  }
+  const f = (x / view.w) * view.nf
+  const i = spans.findIndex(([a, b]) => f >= a && f <= b)
+  return i >= 0 ? { kind: 'span', i } : null
+}
+const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
+cv.addEventListener('pointermove', (e) => {
+  const [x, y] = pos(e)
+  if (!drag) { const h = hit(x, y); cv.style.cursor = h ? (h.kind === 'thr' ? 'ns-resize' : h.kind === 'edge' ? 'ew-resize' : 'pointer') : 'default'; return }
+  if (drag.kind === 'thr') {
+    const t = (view.bot - y) / (view.bot - view.top) * 3.2 - 3.5
+    S.thr = Math.min(0.1, Math.max(2e-4, 10 ** t)); sync(); autoCut(); draw(); later(); save()
+  } else if (drag.kind === 'edge') {
+    const f = Math.round((x / view.w) * view.nf), s = spans[drag.i]
+    const loB = drag.i ? spans[drag.i - 1][1] + 1 : 0, hiB = drag.i < spans.length - 1 ? spans[drag.i + 1][0] - 1 : view.nf
+    if (drag.e === 0) s[0] = Math.max(loB, Math.min(s[1] - 2, f)); else s[1] = Math.min(hiB, Math.max(s[0] + 2, f))
+    draw(); later()
+  }
+})
+cv.addEventListener('pointerdown', (e) => {
+  const [x, y] = pos(e), h = hit(x, y)
+  if (!h) return
+  cv.setPointerCapture(e.pointerId)
+  if (h.kind === 'span') {
+    if (e.shiftKey) { undo.push(spans.map((s) => [...s])); spans.splice(h.i, 1); sel = -1; build(); draw(); return }
+    sel = h.i; draw()
+    const c = audio(); c.resume()
+    const clip = clips[h.i]; if (!clip) return
+    const b = c.createBuffer(1, clip.length, RATE); b.copyToChannel(clip, 0)
+    const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start()
+    return
+  }
+  if (h.kind === 'edge') undo.push(spans.map((s) => [...s]))
+  drag = h
+})
+cv.addEventListener('pointerup', () => { if (drag?.kind === 'edge') { build(); draw() } drag = null })
+cv.addEventListener('dblclick', (e) => {
+  const [x, y] = pos(e); if (!view || hit(x, y)) return
+  const f = Math.round((x / view.w) * view.nf)
+  const prev = spans.filter(([, b]) => b < f).length
+  const lo = prev ? spans[prev - 1][1] + 1 : 0, hi = prev < spans.length ? spans[prev][0] - 1 : view.nf
+  undo.push(spans.map((s) => [...s]))
+  spans.splice(prev, 0, [Math.max(lo, f - 12), Math.min(hi, f + 12)])
+  sel = prev; build(); draw()
+})
+
+async function loadFile(file) {
+  if (!file) return
+  try {
+    const buf = await audio().decodeAudioData(await file.arrayBuffer())
+    if (!S.name || S.name === 'speaker') { S.name = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'speaker'; $('name').value = S.name; sync(); save() }
+    await prepare(buf, file.name)
+  } catch { $('status').textContent = 'That file could not be read as audio.'; $('status').className = 'status bad' }
+}
+$('file').onchange = (e) => loadFile(e.target.files[0])
+const stage = document.querySelector('.stage')
+stage.addEventListener('dragover', (e) => e.preventDefault())
+stage.addEventListener('drop', (e) => { e.preventDefault(); loadFile(e.dataTransfer.files[0]) })
+
+async function demo() {
+  // A synthetic voice reading 26 vowel-ish syllables, some with a consonant hiss first.
+  const SR = 44100, step = 0.62, len = Math.ceil((0.5 + 26 * step) * SR)
+  const off = new OfflineAudioContext(1, len, SR)
+  const noise = off.createBuffer(1, len, SR), nd = noise.getChannelData(0)
+  for (let i = 0; i < len; i++) nd[i] = Math.random() * 2 - 1
+  const floor = off.createBufferSource(); floor.buffer = noise
+  const fg = off.createGain(); fg.gain.value = 0.002; floor.connect(fg); fg.connect(off.destination); floor.start()
+  const V = [[730, 1090], [270, 2290], [530, 1840], [300, 870], [660, 1720], [440, 1020], [390, 1990]]
+  const hiss = 'bcdfgjkpqstvxz'
+  for (let i = 0; i < 26; i++) {
+    const t = 0.5 + i * step, ch = String.fromCharCode(97 + i)
+    if (hiss.includes(ch)) {
+      const n = off.createBufferSource(); n.buffer = noise
+      const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500 + (i % 4) * 900
+      const ng = off.createGain(); ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(0.25, t + 0.01); ng.gain.linearRampToValueAtTime(0, t + 0.06)
+      n.connect(hp); hp.connect(ng); ng.connect(off.destination); n.start(t, i * 0.3, 0.08)
+    }
+    const v0 = t + (hiss.includes(ch) ? 0.05 : 0)
+    const o = off.createOscillator(); o.type = 'sawtooth'
+    o.frequency.setValueAtTime(190 + (i % 5) * 9, v0); o.frequency.linearRampToValueAtTime(160 + (i % 3) * 8, v0 + 0.28)
+    const g = off.createGain()
+    g.gain.setValueAtTime(0, v0); g.gain.linearRampToValueAtTime(0.5, v0 + 0.025); g.gain.setValueAtTime(0.5, v0 + 0.2); g.gain.linearRampToValueAtTime(0, v0 + 0.3)
+    for (const f of V[i % V.length]) {
+      const bp = off.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 6
+      o.connect(bp); bp.connect(g)
+    }
+    g.connect(off.destination); o.start(v0); o.stop(v0 + 0.32)
+  }
+  await prepare(await off.startRendering(), 'Demo recording (synthetic, not a real voice)')
+}
+$('demo').onclick = demo
+
+function wav(data) {
+  const b = new DataView(new ArrayBuffer(44 + data.length * 2))
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)) }
+  str(0, 'RIFF'); b.setUint32(4, 36 + data.length * 2, true); str(8, 'WAVEfmt ')
+  b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true)
+  b.setUint32(24, RATE, true); b.setUint32(28, RATE * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true)
+  str(36, 'data'); b.setUint32(40, data.length * 2, true)
+  for (let i = 0; i < data.length; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, data[i])) * 32767, true)
+  return new Uint8Array(b.buffer)
+}
+const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0 })
+const crc = (d) => { let c = -1; for (const x of d) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0 }
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], dir = []
+  let off = 0
+  for (const { name, data } of files) {
+    const n = enc.encode(name), c = crc(data)
+    const head = (sig, central) => {
+      const h = new DataView(new ArrayBuffer(central ? 46 : 30))
+      let o = 0; const u32 = (v) => { h.setUint32(o, v, true); o += 4 }, u16 = (v) => { h.setUint16(o, v, true); o += 2 }
+      u32(sig); if (central) u16(20); u16(20); u16(0); u16(0); u16(0); u16(0x21); u32(c); u32(data.length); u32(data.length); u16(n.length); u16(0)
+      if (central) { u16(0); u16(0); u16(0); u32(0); u32(off) }
+      return new Uint8Array(h.buffer)
+    }
+    parts.push(head(0x04034b50, false), n, data)
+    dir.push(head(0x02014b50, true), n)
+    off += 30 + n.length + data.length
+  }
+  const size = dir.reduce((s, p) => s + p.length, 0)
+  const end = new DataView(new ArrayBuffer(22))
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true)
+  end.setUint32(12, size, true); end.setUint32(16, off, true)
+  return new Blob([...parts, ...dir, new Uint8Array(end.buffer)])
+}
+const mapText = () => '{\n' + Object.entries(marks).map(([k, v]) => `  ${JSON.stringify(k)}: [${v[0]}, ${v[1]}]`).join(',\n') + '\n}\n'
+async function saveBlob(filename, blob) {
+  if (downloads) {
+    try { await downloads.save({ filename, data: blob }); msg(`Saved ${filename}.`) }
+    catch (err) { msg(err?.code === 'declined' ? 'Save cancelled.' : 'Saving is not available in this view.') }
+    return
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click()
+}
+const msg = (t) => { $('savemsg').textContent = t }
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = o), 1200) }
+  catch { btn.textContent = 'Copy blocked here' }
+}
+$('copyjson').onclick = (e) => copy(mapText(), e.currentTarget)
+$('copyvoice').onclick = (e) => copy($('voiceline').textContent, e.currentTarget)
+let downloads = null
+$('savezip').onclick = async () => {
+  if (!bank?.length) return msg('Nothing to save yet: load a recording first.')
+  saveBlob(S.name + '-voice.zip', zip([{ name: S.name + '.wav', data: wav(bank) }, { name: S.name + '.json', data: new TextEncoder().encode(mapText()) }]))
+}
+
+let take = null, recording = null
+$('savetake').onclick = () => take && saveBlob(S.name + '-take.' + (take.type.includes('ogg') ? 'ogg' : 'webm'), take)
+const paceOut = () => { $('o-pace').textContent = S.pace.toFixed(2) + ' s a letter' }
+$('pace').value = S.pace; paceOut()
+$('pace').oninput = (e) => { S.pace = +e.target.value; paceOut(); save() }
+async function record() {
+  if (recording) return recording.stop()
+  let stream
+  try {
+    // Raw input: the browser's voice clean-up would smear the gaps the cutter needs.
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+  } catch {
+    $('status').className = 'status bad'
+    $('status').textContent = 'Could not open a microphone. Allow it in your browser, or record somewhere else and load the file.'
+    return
+  }
+  const c = audio(); c.resume()
+  const node = c.createMediaStreamSource(stream), an = c.createAnalyser()
+  an.fftSize = 1024; node.connect(an)
+  const buf = new Float32Array(an.fftSize)
+  const mr = new MediaRecorder(stream), chunks = []
+  mr.ondataavailable = (e) => chunks.push(e.data)
+  recording = mr
+  $('rec').textContent = 'Stop recording'; $('recpanel').hidden = false
+  const letters = [...S.letters], t0 = performance.now(), lead = 1500
+  const tick = () => {
+    if (mr.state !== 'recording') return
+    const t = performance.now() - t0, i = Math.floor((t - lead) / (S.pace * 1000))
+    $('rectime').textContent = 'Recording ' + (t / 1000).toFixed(1) + ' s'
+    $('big').textContent = t < lead ? '…' : letters[i]?.toUpperCase() ?? ''
+    if (t >= lead && letters[i + 1]) $('big').insertAdjacentHTML('beforeend', '<small></small>'), ($('big').lastChild.textContent = letters[i + 1].toUpperCase())
+    an.getFloatTimeDomainData(buf)
+    let sq = 0; for (const v of buf) sq += v * v
+    $('meter').firstChild.style.width = Math.min(100, Math.sqrt(sq / buf.length) * 400) + '%'
+    if (t >= lead && i >= letters.length + 1) return mr.stop()
+    requestAnimationFrame(tick)
+  }
+  mr.onstop = async () => {
+    recording = null
+    stream.getTracks().forEach((tr) => tr.stop()); node.disconnect()
+    $('rec').textContent = 'Record'; $('recpanel').hidden = true
+    take = new Blob(chunks, { type: mr.mimeType }); $('savetake').hidden = false
+    try { await prepare(await c.decodeAudioData(await take.arrayBuffer()), 'Your recording') }
+    catch { $('status').textContent = 'The recording could not be read back.'; $('status').className = 'status bad' }
+  }
+  mr.start()
+  requestAnimationFrame(tick)
+}
+$('rec').onclick = record
+$('recstop').onclick = () => recording?.stop()
+window.claude?.use?.('downloads').then((d) => { downloads = d })
+
+sync()
+demo()
+}
+</script>
+</body>
+</html>
